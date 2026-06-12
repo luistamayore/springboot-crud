@@ -1,0 +1,32 @@
+{
+  "files": [
+    {
+      "path": "src/main/resources/application.properties",
+      "content": "spring.jpa.hibernate.ddl-auto=update"
+    },
+    {
+      "path": "src/main/resources/schema.sql",
+      "content": "-- src/main/resources/schema.sql\nCREATE TABLE IF NOT EXISTS users (\n  id BIGINT PRIMARY KEY AUTO_INCREMENT,\n  name VARCHAR(255),\n  email VARCHAR(255) UNIQUE,\n  age INT,\n  created_at TIMESTAMP\n);"
+    },
+    {
+      "path": "src/main/resources/data.sql",
+      "content": "-- Example data insertion (if needed)\nINSERT INTO users (name, email, age, created_at) VALUES\n('John Doe', 'john@example.com', 30, NOW());"
+    },
+    {
+      "path": "src/main/resources/db/migration/V1__init.sql",
+      "content": "-- Flyway migration example\nCREATE TABLE users (\n  id BIGINT PRIMARY KEY AUTO_INCREMENT,\n  name VARCHAR(255),\n  email VARCHAR(255) UNIQUE,\n  age INT,\n  created_at TIMESTAMP\n);"
+    },
+    {
+      "path": "src/test/java/com/example/demo/DatabaseSchemaTest.java",
+      "content": "@SpringBootTest\npublic class DatabaseSchemaTest {\n  @Autowired\n  private DataSource dataSource;\n\n  @Test\n  void tableExistsUsingJdbcTemplate() {\n    Integer count = jdbcTemplate.queryForObject(\n      \"SELECT COUNT(*) FROM INFORMATION_SCHEMA.TABLES WHERE TABLE_NAME = 'users'\",\n      Integer.class\n    );\n    assertTrue(count >= 1, \"Table 'users' does not exist.\");\n  }\n}"
+    },
+    {
+      "path": "src/test/java/com/example/demo/UserRepositoryIntegrationTest.java",
+      "content": "@DataJpaTest\npublic class UserRepositoryIntegrationTest {\n  @Autowired\n  private TestEntityManager entityManager;\n  @Autowired\n  private UserRepository userRepository;\n\n  @Test\n  void testUserPersistence() {\n    User user = new User();\n    user.setName(\"John Doe\");\n    user.setEmail(\"john@example.com\");\n    entityManager.persistAndFlush(user);\n\n    User found = userRepository.findById(user.getId()).orElse(null);\n    assertThat(found).isNotNull();\n    assertThat(found.getEmail()).isEqualTo(\"john@example.com\");\n  }\n}"
+    },
+    {
+      "path": "src/main/resources/application-prod.properties",
+      "content": "spring.jpa.hibernate.ddl-auto=none\nspring.datasource.initialization-mode=never\n# Flyway/Liquibase configuration\nspring.flyway.enabled=true\nspring.flyway.locations=classpath:db/migration"
+    }
+  ]
+}
